@@ -1,0 +1,48 @@
+services:
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_ROOT_PASSWORD: rootpass
+      MARIADB_DATABASE: college_db
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  backend:
+    build:
+      context: ./backend-app
+    ports:
+      - "8080:8080"
+    environment:
+      CI_ENVIRONMENT: development
+      database_default_hostname: db
+      database_default_database: college_db
+      database_default_username: root
+      database_default_password: rootpass
+      database_default_DBDriver: MySQLi
+      database_default_port: 3306
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - uploads:/app/public/uploads
+
+  frontend:
+    build:
+      context: ./frontend/my-app
+      args:
+        BACKEND_URL: http://backend:8080
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  db_data:
+  uploads:

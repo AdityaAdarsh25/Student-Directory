@@ -23,10 +23,13 @@ class Students extends ResourceController
     {
                 $page    = max(1, (int) ($this->request->getGet('page') ?? 1));
         $perPage = min(100, max(1, (int) ($this->request->getGet('per_page') ?? 10)));
+        $search  = trim((string) $this->request->getGet('search'));
+        if ($search !== '') {
+            $this->model->like('student_name', $search);
+        }
 
-        $total = $this->model->countAllResults();
+        $total = $this->model->countAllResults(false);
         $rows  = $this->model->findAll($perPage, ($page - 1) * $perPage);
-
         return $this->respond([
             'data' => $rows,
             'meta' => [

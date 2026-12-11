@@ -1,0 +1,21 @@
+.git
+.github
+.gitignore
+.env
+vendor
+
+# runtime junk, but keep the folders (CI4 needs them to exist and be writable)
+writable/cache/*
+!writable/cache/index.html
+writable/logs/*
+!writable/logs/index.html
+writable/session/*
+!writable/session/index.html
+writable/debugbar/*
+!writable/debugbar/index.html
+
+tests
+build
+*.md
+Dockerfile
+.dockerignore
